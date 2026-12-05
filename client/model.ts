@@ -305,9 +305,15 @@ export function followUpLoaded(scope: object = globalThis): boolean {
   }
 }
 
-/** The word to draw for a workspace: its Follow-up entry while Follow-up is loaded, otherwise none. */
+/**
+ * The word to draw for a workspace: its Follow-up entry while Follow-up is loaded, otherwise none. An
+ * error-tone word on a row whose own status already says Failed is left out, since it only repeats it;
+ * it stays when Paseo shows no failure (an agent closed mid-turn, which Paseo says nothing about).
+ */
 export function followLabel(info: WorkspaceInfo | null | undefined, loaded: boolean): FollowState | null {
-  return loaded ? info?.follow ?? null : null;
+  const follow = loaded ? info?.follow ?? null : null;
+  if (follow?.tone === "danger" && info?.status === "failed") return null;
+  return follow;
 }
 
 /**

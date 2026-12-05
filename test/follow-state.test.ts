@@ -96,3 +96,11 @@ test("a pushed update replaces or clears the word; the order never changes", () 
   assert.equal(cleared.get("b")?.follow, null);
   assert.deepEqual([...cleared.keys()], order);
 });
+
+test("an error word is dropped when the row's own status already says Failed, kept when Paseo shows no failure", () => {
+  const error = entry({ v: 1, label: "Error", tone: "danger" });
+  assert.equal(followLabel(toWorkspaceInfo(descriptor({ status: "failed", metadata: error })), true), null);
+  assert.deepEqual(followLabel(toWorkspaceInfo(descriptor({ status: "done", metadata: error })), true), { label: "Error", tone: "danger" });
+  // Only the repeat goes: another word on a failed row still shows.
+  assert.deepEqual(followLabel(toWorkspaceInfo(descriptor({ status: "failed", metadata: entry({ v: 1, label: "Merge", tone: "success" }) })), true), { label: "Merge", tone: "success" });
+});
