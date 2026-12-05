@@ -15,6 +15,14 @@ export interface WorkspaceInfo {
   pr?: PullRequestInfo | null;
   /** Commits not yet pushed to origin. */
   ahead?: number;
+  /** Follow-up's word for this workspace, from its workspace metadata; shown only while Follow-up is loaded. */
+  follow?: FollowState | null;
+}
+
+/** The `follow-up.state` workspace metadata entry, version 1 (Follow-up's documented public output). */
+export interface FollowState {
+  label: string;
+  tone: "attention" | "danger" | "success" | "accent" | "muted";
 }
 
 export interface PullRequestInfo {
@@ -242,6 +250,8 @@ export interface WorkspaceDescriptor {
       reviewDecision?: PullRequestInfo["review"] | null;
     } | null;
   } | null;
+  /** Data plugins store on the workspace (Paseo 0.19+ with `entityMetadata`). Paseo never reads a key. */
+  metadata?: Readonly<Record<string, unknown>> | null;
 }
 
 export type WorkspaceUpdate =
@@ -256,6 +266,48 @@ export function latest(...times: Array<string | null | undefined>): number {
     if (at > best) best = at;
   }
   return best;
+}
+
+// ---- Follow-up's word -------------------------------------------------------------------------
+
+export const FOLLOW_STATE_KEY = "follow-up.state";
+const FOLLOW_TONES: ReadonlySet<string> = new Set<FollowState["tone"]>(["attention", "danger", "success", "accent", "muted"]);
+
+/**
+ * Follow-up's entry from a workspace's metadata, or null for anything that isn't exactly version 1
+ * (absent, an older Paseo without metadata, malformed, or a newer version this switcher doesn't know).
+ */
+export function parseFollowState(metadata: Readonly<Record<string, unknown>> | null | undefined): FollowState | null {
+  const entry = metadata?.[FOLLOW_STATE_KEY];
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) return null;
+  const { v, label, tone } = entry as Record<string, unknown>;
+  if (v !== 1 || typeof label !== "string" || typeof tone !== "string" || !FOLLOW_TONES.has(tone)) return null;
+  const text = label.trim();
+  if (!text || text.length > 40) return null;
+  return { label: text, tone: tone as FollowState["tone"] };
+}
+
+/** The marker Follow-up's client sets while it is loaded and removes when it unloads. */
+export const FOLLOW_PRESENCE = Symbol.for("paseo.follow-up.state");
+
+/**
+ * Whether Follow-up is loaded in this window right now. Metadata outlives the plugin that wrote it
+ * (disabled, uninstalled, or carried by a workspace moved from another host), so the switcher shows
+ * Follow-up's word only while the marker is there. Read on every render, so disabling Follow-up
+ * takes the words away without a reload.
+ */
+export function followUpLoaded(scope: object = globalThis): boolean {
+  try {
+    const marker = (scope as Record<symbol, unknown>)[FOLLOW_PRESENCE];
+    return !!marker && typeof marker === "object" && (marker as { v?: unknown }).v === 1;
+  } catch {
+    return false;
+  }
+}
+
+/** The word to draw for a workspace: its Follow-up entry while Follow-up is loaded, otherwise none. */
+export function followLabel(info: WorkspaceInfo | null | undefined, loaded: boolean): FollowState | null {
+  return loaded ? info?.follow ?? null : null;
 }
 
 /**
@@ -278,6 +330,7 @@ export function toWorkspaceInfo(w: WorkspaceDescriptor): WorkspaceInfo | null {
     activityAt: latest(w.activityAt) || latest(w.lastUserMessageAt, w.statusEnteredAt, w.createdAt),
     statusAt: latest(w.statusEnteredAt),
     ahead: w.gitRuntime?.aheadOfOrigin ?? 0,
+    follow: parseFollowState(w.metadata),
     pr: pr
       ? {
           number: pr.number ?? null,

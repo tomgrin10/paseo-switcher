@@ -56,6 +56,8 @@ The switcher owns Ctrl+Tab and Ctrl+Shift+Tab. A Paseo shortcut bound to either 
 
 Status follows Paseo's sidebar: a turning ring while an agent runs, amber when it needs input, red when it failed, and green when it finished and you have not looked yet.
 
+With [Follow-up](https://github.com/tomgrin10/paseo-follow-up) installed, each row also shows Follow-up's word for that workspace next to its name, such as **Needs you**, **Merge ready** or **Waiting on review**, the same word Follow-up's sidebar shows. The order never changes because of it: rows stay most recent first. Without Follow-up, or with a Follow-up or Paseo too old to publish it, the switcher looks exactly as it does without the word.
+
 ## Back and forward
 
 The arrows at the top of the sidebar retrace the places you visited, including the selected session or tab inside a workspace. Open plugin settings from a session, press Back to return to that session, then Forward to revisit the settings page. Closed tabs are skipped; opening something new after going Back clears the forward branch.
