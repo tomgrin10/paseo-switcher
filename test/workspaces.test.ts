@@ -54,6 +54,7 @@ test("pull request, branch, diff and activity map through", () => {
     statusAt: Date.parse("2026-11-11T09:00:00Z"),
     ahead: 2,
     pr: { number: 12, state: "draft", checks: "failure", review: null },
+    follow: null,
   });
 });
 

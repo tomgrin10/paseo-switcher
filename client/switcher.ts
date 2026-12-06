@@ -9,6 +9,8 @@ import {
   clampLimit,
   DEFAULT_LAYOUT,
   filterCards,
+  followLabel,
+  followUpLoaded,
   matchRanges,
   MAX_LIMIT,
   STATUS_LABEL,
@@ -139,6 +141,8 @@ export function installSwitcher(paseo: Paseo): Switcher {
   let lastKey: string | null = null;
   let overflowing = false;
   let dark = false;
+  /** Whether Follow-up is loaded, read once per render (client/model.ts `followUpLoaded`). */
+  let followLoaded = false;
   /** Typed while the switcher is open; filters every workspace, not only recent ones. */
   let query = "";
   const capture = new LayoutCapture();
@@ -725,6 +729,7 @@ export function installSwitcher(paseo: Paseo): Switcher {
 
   function render() {
     if (!open) return;
+    followLoaded = followUpLoaded();
     const fresh = !root;
     if (fresh) {
       root = doc.createElement("div");
@@ -905,6 +910,15 @@ export function installSwitcher(paseo: Paseo): Switcher {
     return node;
   }
 
+  /** Follow-up's word for the workspace ("Needs you", "Merge ready"), only while Follow-up is loaded. */
+  function followNode(info: WorkspaceInfo | null): Node | null {
+    const follow = followLabel(info, followLoaded);
+    if (!follow) return null;
+    const node = el("span", `pws-follow pws-follow-${follow.tone}`, follow.label);
+    node.title = `Follow-up: ${follow.label}`;
+    return node;
+  }
+
   /** A dot for waiting/failed/finished, a turning ring for a running agent, like Paseo's sidebar. */
   function statusMark(status: WorkspaceInfo["status"]): Node {
     return el("span", status === "running" ? "pws-spin pws-running" : `pws-dot pws-${status}`);
@@ -926,6 +940,8 @@ export function installSwitcher(paseo: Paseo): Switcher {
     const title = el("div", "pws-title");
     if (info && info.status !== "done") title.appendChild(statusMark(info.status));
     title.appendChild(nameNode("pws-name", name));
+    const cardFollow = followNode(info);
+    if (cardFollow) title.appendChild(cardFollow);
     node.appendChild(title);
 
     const meta = el("div", "pws-meta");
@@ -953,7 +969,10 @@ export function installSwitcher(paseo: Paseo): Switcher {
     const project = info?.project ?? null;
 
     const main = el("div", "pws-main");
-    main.appendChild(nameNode("pws-name", name));
+    const nameLine = nameNode("pws-name", name);
+    const rowFollow = followNode(info);
+    if (rowFollow) nameLine.appendChild(rowFollow);
+    main.appendChild(nameLine);
     const meta = el("div", "pws-meta");
     const part = (className: string, text: string, title?: string) => {
       const span = el("span", className, text);
@@ -1389,6 +1408,16 @@ const CSS = `
   color: var(--pws-fg); font-size: 14px; font-weight: 600; letter-spacing: -0.01em;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+.pws-follow {
+  display: inline-block; flex: 0 0 auto; margin-left: 8px; padding: 0 6px; border-radius: 5px; vertical-align: 1px;
+  font: 600 11px/17px system-ui, -apple-system, sans-serif; letter-spacing: 0; white-space: nowrap;
+  color: var(--pws-follow-fg, var(--pws-muted)); background: var(--pws-follow-bg, var(--pws-faint));
+}
+.pws-title .pws-follow { margin-left: 0; }
+.pws-follow-attention { --pws-follow-fg: var(--pws-wait); --pws-follow-bg: color-mix(in srgb, var(--pws-wait-dot) 16%, transparent); }
+.pws-follow-danger { --pws-follow-fg: var(--pws-bad); --pws-follow-bg: color-mix(in srgb, var(--pws-bad) 14%, transparent); }
+.pws-follow-success { --pws-follow-fg: var(--pws-ok); --pws-follow-bg: color-mix(in srgb, var(--pws-ok) 14%, transparent); }
+.pws-follow-accent { --pws-follow-fg: var(--pws-run); --pws-follow-bg: color-mix(in srgb, var(--pws-run) 14%, transparent); }
 .pws-mark { background: var(--pws-mark); color: inherit; border-radius: 3px; box-shadow: 0 0 0 1px var(--pws-mark); }
 .pws-meta { display: flex; align-items: baseline; gap: 8px; margin: 3px 2px 0; font-size: 12px; min-width: 0; color: var(--pws-muted); }
 .pws-where { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
