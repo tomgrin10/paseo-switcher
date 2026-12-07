@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/paseo-switcher?style=for-the-badge&color=cb3837)](https://www.npmjs.com/package/paseo-switcher)
 [![npm downloads](https://img.shields.io/npm/dm/paseo-switcher?style=for-the-badge&color=cb3837)](https://www.npmjs.com/package/paseo-switcher)
-[![Paseo](https://img.shields.io/badge/Paseo-0.15%20%7C%200.16%20%7C%200.17-8A63D2?style=for-the-badge)](https://paseo.sh)
+[![Paseo](https://img.shields.io/badge/Paseo-0.15%20%7C%200.16%20%7C%200.17%20%7C%200.20-8A63D2?style=for-the-badge)](https://paseo.sh)
 [![License](https://img.shields.io/github/license/tomgrin10/paseo-switcher?style=for-the-badge&color=2563eb)](LICENSE)
 
 Arc-style Ctrl+Tab for Paseo workspaces, plus back/forward navigation through workspaces, sessions, tabs, plugin pages and Settings. Hold Ctrl and tap Tab to step through your most recently used workspaces, release Ctrl to switch. A quick Ctrl+Tab flips straight back to the previous workspace without drawing anything. Start typing while it is open to find any workspace by name, project, branch or pull request number.
@@ -26,6 +26,12 @@ Or choose the **Thumbnails** layout for a row of previews of how you left each w
 
 Recorded from the real plugin against a test daemon with sample workspaces; pull request details are sample data.
 
+## On Paseo 0.20 and later
+
+Paseo 0.20 has its own workspace switcher: Ctrl+Tab in the desktop app, Alt+` in a browser. On Paseo 0.20 and later this plugin steps aside and adds only [Back and forward](#back-and-forward): the arrows at the top of the sidebar, their keys, mouse side buttons, and **Go back** / **Go forward** in the Command Center. The Ctrl+Tab switcher, its layouts and **Switch workspace (Ctrl+Tab)** below apply to Paseo 0.15 to 0.19.
+
+On 0.20 the Back and Forward keys are listed under **Workspace Switcher** in **Settings → Shortcuts**, next to Paseo's own, where you change them. Their defaults are the same as before: **Ctrl+- / Ctrl+Shift+-** on macOS and **Alt+Left / Alt+Right** elsewhere. A pair you chose in the plugin's settings on an older Paseo carries over, and **None** carries over as no keys. **Cmd+[ / Cmd+]** is Paseo's previous and next workspace on 0.20, so that choice goes back to the defaults.
+
 ## Install
 
 Install from npm using the latest Paseo release:
@@ -35,6 +41,8 @@ paseo plugin install paseo-switcher
 ```
 
 ## Use
+
+On Paseo 0.15 to 0.19:
 
 | Keys | Action |
 | --- | --- |
@@ -66,7 +74,7 @@ The arrows at the top of the sidebar retrace the places you visited, including t
 
 History stays in memory for the current window and starts fresh on reload. It is separate from Ctrl+Tab's recent-workspace order.
 
-Mouse side buttons and the Command Center's **Go back** / **Go forward** commands use the same history. The default keyboard shortcuts are **Ctrl+- / Ctrl+Shift+-** on macOS and **Alt+Left / Alt+Right** elsewhere. **Settings → Plugins → Workspace Switcher → Navigation history** changes the shortcut pair (including **Cmd+[ / Cmd+]** or **None**) and hides or shows the arrows. Turn **Back and forward** off to disable the feature entirely: no arrows, shortcuts, mouse side-button handling or Go back / Go forward commands, and no history is recorded. Those keys and buttons then reach Paseo unchanged.
+Mouse side buttons and the Command Center's **Go back** / **Go forward** commands use the same history. The default keyboard shortcuts are **Ctrl+- / Ctrl+Shift+-** on macOS and **Alt+Left / Alt+Right** elsewhere. **Settings → Plugins → Workspace Switcher → Navigation history** changes the shortcut pair (including **Cmd+[ / Cmd+]** or **None**) and hides or shows the arrows. On Paseo 0.20 and later, change the keys in **Settings → Shortcuts** instead. Turn **Back and forward** off to disable the feature entirely: no arrows, shortcuts, mouse side-button handling or Go back / Go forward commands, and no history is recorded. Those keys and buttons then reach Paseo unchanged.
 
 For a Logitech mouse on macOS, if the built-in Back/Forward assignments do nothing, create an app-specific **Paseo** profile in Logi Options+. Assign the side buttons to **Keyboard shortcut → Ctrl+-** and **Ctrl+Shift+-**, and select that same shortcut pair in the plugin. This uses Control, not Command. The plugin also accepts raw mouse buttons and BrowserBack/BrowserForward key events; native macOS commands that never reach the app need the shortcut mapping.
 
@@ -80,7 +88,7 @@ A quick tap does no drawing at all, only a click on the previous workspace. The 
 
 ## Limits
 
-- The plugin reads Paseo's page structure, which is not a public plugin API, so a new Paseo version can break parts of it until it gets an update. It is tested on Paseo 0.15, 0.16 and 0.17.
+- The plugin reads Paseo's page structure, which is not a public plugin API, so a new Paseo version can break parts of it until it gets an update. It is tested on Paseo 0.15, 0.16, 0.17 and 0.20.
 - It runs in the desktop app and the web UI, and does nothing on iOS and Android.
 - In the Thumbnails layout, a workspace shows "No preview yet" until you have opened it once. Previews are kept across reloads in the app's local storage (the 12 most recent).
 - The switcher lists the workspaces of the host you are on. Recent workspaces from another host keep their sidebar name but show no details.

@@ -98,6 +98,23 @@ export interface Switcher {
   dispose(): void;
 }
 
+/** Opens a workspace the way a person does: its sidebar row, else the router. Back/forward uses it too. */
+export function navigateToWorkspace(key: string) {
+  const doc = g.document;
+  const win = g.window;
+  if (!doc || !win) return;
+  const row = doc.querySelector(rowSelector(key));
+  if (row) {
+    row.click();
+    return;
+  }
+  // Collapsed project group or a stale sidebar: drive the router the way back/forward does.
+  const { serverId: server, workspaceId } = splitKey(key);
+  const path = `/h/${encodeURIComponent(server)}/workspace/${encodeURIComponent(workspaceId)}`;
+  win.history.pushState(win.history.state, "", path);
+  win.dispatchEvent(new g.PopStateEvent("popstate", { state: win.history.state }));
+}
+
 export function installSwitcher(paseo: Paseo): Switcher {
   const doc = g.document;
   const win = g.window;
@@ -168,7 +185,7 @@ export function installSwitcher(paseo: Paseo): Switcher {
   const announcement = el("div", "pws-announcement");
   announcement.setAttribute("role", "status");
   host.appendChild(announcement);
-  history = installHistory(navigate);
+  history = installHistory(navigateToWorkspace);
 
   // ---- storage --------------------------------------------------------------------------------
 
@@ -704,26 +721,14 @@ export function installSwitcher(paseo: Paseo): Switcher {
     close();
     if (!target || target === currentKey()) return;
     if (!drawn) {
-      navigate(target);
+      navigateToWorkspace(target);
       return;
     }
     // Paseo renders the next workspace synchronously inside the click. Let the browser paint the
     // closed strip first, or it stays frozen on screen for the whole render.
-    win.requestAnimationFrame(() => setTimeout(() => navigate(target), 0));
+    win.requestAnimationFrame(() => setTimeout(() => navigateToWorkspace(target), 0));
   }
 
-  function navigate(key: string) {
-    const row = doc.querySelector(rowSelector(key));
-    if (row) {
-      row.click();
-      return;
-    }
-    // Collapsed project group or a stale sidebar: drive the router the way back/forward does.
-    const { serverId: server, workspaceId } = splitKey(key);
-    const path = `/h/${encodeURIComponent(server)}/workspace/${encodeURIComponent(workspaceId)}`;
-    win.history.pushState(win.history.state, "", path);
-    win.dispatchEvent(new g.PopStateEvent("popstate", { state: win.history.state }));
-  }
 
   // ---- rendering ---------------------------------------------------------------------------------
 

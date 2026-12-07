@@ -39,7 +39,20 @@ export interface HistoryControls {
   dispose(): void;
 }
 
-export function installHistory(navigateWorkspace: (key: string) => void): HistoryControls {
+export interface HistoryOptions {
+  /**
+   * Paseo 0.20+ runs the Back and Forward keys through its own Shortcuts (the plugin's actions),
+   * so the plugin's shortcut pair is off and history listens for keys itself, since the switcher's
+   * key handler is not installed. Mouse side buttons and BrowserBack/BrowserForward keys stay here.
+   */
+  paseoShortcuts?: boolean;
+}
+
+export function installHistory(
+  navigateWorkspace: (key: string) => void,
+  options: HistoryOptions = {},
+): HistoryControls {
+  const paseoShortcuts = options.paseoShortcuts === true;
   const noop: HistoryControls = {
     back() {},
     forward() {},
@@ -64,7 +77,7 @@ export function installHistory(navigateWorkspace: (key: string) => void): Histor
   // the window, just like the switcher singleton; a document reload still starts a fresh session.
   const history: VisitHistory = (g.__pwsVisitHistory ??= new VisitHistory());
   const focusedPanes = new Map<string, string>();
-  let shortcut = parseShortcut(read(SHORTCUT_KEY), mac);
+  let shortcut: HistoryShortcut = paseoShortcuts ? "none" : parseShortcut(read(SHORTCUT_KEY), mac);
   let showButtons = read(BUTTONS_KEY) !== false;
   let enabled = read(ENABLED_KEY) !== false;
   const enabledListeners = new Set<(enabled: boolean) => void>();
@@ -440,6 +453,11 @@ export function installHistory(navigateWorkspace: (key: string) => void): Histor
   doc.addEventListener("focusin", clicked, true);
   for (const name of ["mousedown", "mouseup", "auxclick"])
     win.addEventListener(name, sideMouse, true);
+  // Without the switcher's key handler, history takes the BrowserBack/BrowserForward keys itself.
+  function ownKey(event: any) {
+    handleKey(event, event.key);
+  }
+  if (paseoShortcuts) win.addEventListener("keydown", ownKey, true);
   // Handles rails/sidebar mounting after a route and host theme/layout changes; no chat observer.
   let timer: any = null;
   function start() {
@@ -466,20 +484,22 @@ export function installHistory(navigateWorkspace: (key: string) => void): Histor
     focusedPanes.clear();
     mount();
   }
+  function handleKey(event: any, key: string): boolean {
+    const direction = keyDirection(event, key);
+    if (direction === null) return false;
+    stop(event);
+    move(direction);
+    return true;
+  }
   if (enabled) start();
   return {
     back: () => move(-1),
     forward: () => move(1),
     matchesKey: (event, key) => keyDirection(event, key) !== null,
-    handleKey(event, key) {
-      const direction = keyDirection(event, key);
-      if (direction === null) return false;
-      stop(event);
-      move(direction);
-      return true;
-    },
+    handleKey,
     getShortcut: () => shortcut,
     setShortcut(value) {
+      if (paseoShortcuts) return;
       shortcut = parseShortcut(value, mac);
       save(SHORTCUT_KEY, shortcut);
       updateButtons();
@@ -522,6 +542,7 @@ export function installHistory(navigateWorkspace: (key: string) => void): Histor
       doc.removeEventListener("focusin", clicked, true);
       for (const name of ["mousedown", "mouseup", "auxclick"])
         win.removeEventListener(name, sideMouse, true);
+      win.removeEventListener("keydown", ownKey, true);
       for (const method of ["pushState", "replaceState"] as const)
         if (win.history[method] === wrappers[method]) win.history[method] = originals[method];
     },
