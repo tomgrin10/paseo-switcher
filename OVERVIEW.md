@@ -1,5 +1,9 @@
 Arc-style workspace switching for the Paseo desktop app. Hold Ctrl and tap Tab to step through your most recently used workspaces, shown as a list with each one's full name, branch, pull request and agent status. Release Ctrl to switch. A quick Ctrl+Tab flips straight back to the previous workspace without drawing anything. Start typing while it is open to find any workspace by name, project, branch or pull request number.
 
+## On Paseo 0.20 and later
+
+Paseo 0.20 has its own workspace switcher (Ctrl+Tab in the desktop app, Alt+` in a browser), so this plugin adds only Back and forward there. Their keys are in **Settings → Shortcuts**, and the plugin's settings keep only **Back and forward** and **Arrows in the sidebar**. Everything below about Ctrl+Tab applies to Paseo 0.15 to 0.19.
+
 ## Keys
 
 - Ctrl+Tab / Ctrl+Shift+Tab: open the switcher and move forward or back
@@ -24,7 +28,7 @@ Mouse side buttons and the Command Center's **Go back** and **Go forward** comma
 - **Workspaces shown**: how many recent workspaces appear, 2 to 9, default 5.
 - **Back and forward**: on by default. Off disables the arrows, shortcuts, mouse side buttons and Go back / Go forward commands, and stops recording history.
 - **Arrows in the sidebar**: show or hide the arrows while keeping the shortcuts, mouse buttons and commands.
-- **Back / forward shortcuts**: choose Alt+Left/Right, Ctrl+- / Ctrl+Shift+-, Cmd+[ / Cmd+], or None.
+- **Back / forward shortcuts**: choose Alt+Left/Right, Ctrl+- / Ctrl+Shift+-, Cmd+[ / Cmd+], or None. On Paseo 0.20 and later, change them in Settings → Shortcuts instead.
 
 ## Cards
 
@@ -34,4 +38,4 @@ In the Thumbnails layout, thumbnails are small images of the workspace view, foc
 
 ## Limits
 
-This plugin reads Paseo's page structure, which is not a public plugin API. It is pinned to Paseo 0.15 and may need an update when Paseo changes. It does nothing on iOS and Android.
+This plugin reads Paseo's page structure, which is not a public plugin API. It may need an update when Paseo changes. It does nothing on iOS and Android.

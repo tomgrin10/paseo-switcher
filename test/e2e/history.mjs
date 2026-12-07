@@ -88,6 +88,10 @@ try {
   await page.waitForSelector('[data-testid^="sidebar-workspace-row-"]');
   await page.waitForSelector('[data-testid="pws-history"]');
   await pause();
+  // Paseo 0.20+ has its own switcher; the plugin then mounts only Back and forward, and Paseo
+  // runs their keys through Settings → Shortcuts. Older Paseo gets the plugin's switcher too.
+  const builtIn = await page.evaluate(() => !document.querySelector(".pws-host"));
+  console.log(`MODE ${builtIn ? "back and forward only (Paseo's own switcher)" : "full switcher"}`);
   assert.equal(await page.getByTestId("pws-history-back").isDisabled(), true);
   console.log("PASS history starts empty");
   const rows = await page
@@ -250,18 +254,28 @@ try {
 
   await command("Workspace Switcher: settings");
   const shortcuts = page.locator('[aria-label^="Back / forward shortcuts:"]').first();
-  await shortcuts.click();
-  await page.getByRole("menuitem", { name: "Cmd+[ / Cmd+]", exact: true }).click();
-  await pause();
-  await page.keyboard.press("Meta+[");
-  await pause();
-  await same(c, "Configurable Cmd+[ navigates back without the host's workspace shortcut");
-  await page.keyboard.press("Meta+]");
-  await pause();
-  assert.ok((await current()).path.includes("/plugins/paseo-switcher/"));
-  console.log("PASS configurable Cmd+] navigates forward");
-  await shortcuts.click();
-  await page.getByRole("menuitem", { name: "Alt+Left / Alt+Right", exact: true }).click();
+  if (builtIn) {
+    // The keys live in Paseo's Settings → Shortcuts, so the plugin's own choice is gone, and so
+    // are the switcher's settings and its Command Center entry.
+    assert.equal(await shortcuts.count(), 0);
+    assert.equal(await page.getByText("Workspaces shown", { exact: true }).count(), 0);
+    assert.equal(await page.getByText("Layout", { exact: true }).count(), 0);
+    console.log("PASS settings keep only Back and forward");
+    await page.screenshot({ path: "test/artifacts/history-settings-020.png" });
+  } else {
+    await shortcuts.click();
+    await page.getByRole("menuitem", { name: "Cmd+[ / Cmd+]", exact: true }).click();
+    await pause();
+    await page.keyboard.press("Meta+[");
+    await pause();
+    await same(c, "Configurable Cmd+[ navigates back without the host's workspace shortcut");
+    await page.keyboard.press("Meta+]");
+    await pause();
+    assert.ok((await current()).path.includes("/plugins/paseo-switcher/"));
+    console.log("PASS configurable Cmd+] navigates forward");
+    await shortcuts.click();
+    await page.getByRole("menuitem", { name: "Alt+Left / Alt+Right", exact: true }).click();
+  }
   const toggle = page.getByRole("switch", { name: "Arrows in the sidebar", exact: true });
   await toggle.click();
   await pause();
@@ -312,6 +326,8 @@ try {
     return found;
   };
   assert.equal(await commandText("Go forward"), true);
+  assert.equal(await commandText("Switch workspace (Ctrl+Tab)"), !builtIn);
+  console.log(`PASS Switch workspace command ${builtIn ? "is gone" : "is listed"}`);
   await command("Workspace Switcher: settings");
   const master = page.getByRole("switch", { name: "Back and forward", exact: true });
   await master.click();
@@ -346,8 +362,8 @@ try {
   assert.equal(await commandText("Go forward"), false);
   console.log("PASS turning back and forward off removes arrows, commands and key handling");
   await page.reload();
-  // The switcher's host element proves the plugin loaded before checking the arrows are absent.
-  await page.waitForSelector(".pws-host", { state: "attached" });
+  // The history style element proves the plugin loaded before checking the arrows are absent.
+  await page.waitForSelector("style[data-pws-history]", { state: "attached" });
   await page.waitForTimeout(1200);
   assert.equal(await page.getByTestId("pws-history").count(), 0);
   console.log("PASS the off setting survives a reload");
@@ -369,8 +385,8 @@ try {
     await page.waitForTimeout(2000);
     assert.equal(await page.locator('[data-testid="pws-history"]').count(), 1);
     assert.equal(await page.locator("style[data-pws-history]").count(), 1);
-    assert.equal(await page.locator(".pws-host").count(), 1);
-    console.log("PASS plugin reload leaves one toolbar and one switcher");
+    assert.equal(await page.locator(".pws-host").count(), builtIn ? 0 : 1);
+    console.log(`PASS plugin reload leaves one toolbar${builtIn ? " and no switcher" : " and one switcher"}`);
   }
   assert.deepEqual(errors, []);
   console.log("PASS no browser errors");

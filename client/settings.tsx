@@ -9,6 +9,7 @@ import { useState, type ComponentType } from "react";
 import { MAX_LIMIT, MIN_LIMIT, type Layout } from "./model";
 import type { Switcher } from "./switcher";
 import type { HistoryShortcut } from "./history";
+import type { HistoryControls } from "./web";
 
 const OPTIONS = Array.from({ length: MAX_LIMIT - MIN_LIMIT + 1 }, (_, i) => {
   const value = String(MIN_LIMIT + i);
@@ -95,6 +96,43 @@ export function makeSettings(switcher: Switcher): ComponentType<PluginSurfacePro
           </SettingsCard>
         </SettingsSection>
       </>
+    );
+  };
+}
+
+/**
+ * Paseo 0.20+: Ctrl+Tab is Paseo's own workspace switcher, so only Back and Forward remain here.
+ * Their keys live in Settings → Shortcuts with Paseo's own.
+ */
+export function makeBackForwardSettings(history: HistoryControls): ComponentType<PluginSurfaceProps> {
+  return function BackForwardSettings() {
+    const [buttons, setButtons] = useState(history.getButtons());
+    const [enabled, setEnabled] = useState(history.getEnabled());
+    return (
+      <SettingsSection title="Back and forward">
+        <SettingsCard>
+          <SettingsSwitch
+            label="Back and forward"
+            hint="Retrace workspaces, sessions, tabs, plugin pages and Settings with the arrows, keys, mouse side buttons or Go back / Go forward commands. Change the keys in Settings → Shortcuts. History starts fresh when the app reloads. Switching between recent workspaces with Ctrl+Tab is now built into Paseo."
+            value={enabled}
+            onValueChange={(value) => {
+              history.setEnabled(value);
+              setEnabled(history.getEnabled());
+            }}
+          />
+          {enabled ? (
+            <SettingsSwitch
+              label="Arrows in the sidebar"
+              hint="Keys, mouse side buttons and commands keep working while the arrows are hidden."
+              value={buttons}
+              onValueChange={(value) => {
+                history.setButtons(value);
+                setButtons(value);
+              }}
+            />
+          ) : null}
+        </SettingsCard>
+      </SettingsSection>
     );
   };
 }

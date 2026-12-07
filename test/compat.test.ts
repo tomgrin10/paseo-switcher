@@ -7,7 +7,7 @@ import satisfies from "semver/functions/satisfies.js";
 const manifest = JSON.parse(readFileSync(new URL("../paseo-plugin.json", import.meta.url), "utf8"));
 const range: string = manifest.requirements.paseo;
 /** Minors both e2e suites ran on (AGENTS.md: add one on each new minor's first beta). */
-const TESTED_MINORS = [15, 16, 17];
+const TESTED_MINORS = [15, 16, 17, 20];
 
 /** Paseo's own check (@getpaseo/protocol plugin-requirements): the version or its stable core must satisfy the range. */
 function accepts(version: string): boolean {

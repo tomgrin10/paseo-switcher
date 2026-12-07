@@ -48,6 +48,11 @@ export async function authenticate(context) {
   if (!existsSync(CREDENTIAL)) throw new Error(`No daemon credential at ${CREDENTIAL}. Is the Paseo daemon running?`);
   const token = readFileSync(CREDENTIAL, "utf8").trim();
   await context.addInitScript((token) => {
+    // Paseo 0.19+ asks "Allow plugin in this app?" before running plugin client code in a fresh
+    // browser. A throwaway daemon's plugin is the one under test, so allow it. Older Paseo ignores it.
+    try {
+      localStorage.setItem("@paseo:plugin-execution-approval-bypass", "true");
+    } catch {}
     const send = WebSocket.prototype.send;
     WebSocket.prototype.send = function (data) {
       if (typeof data === "string" && data.startsWith('{"type":"hello"') && /^wss?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(this.url)) {
