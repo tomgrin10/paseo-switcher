@@ -10,9 +10,19 @@ export default function contribute(client: PluginClientContext) {
   return contributeWith(client, {
     web: Platform.OS === "web",
     mac: /Mac|iPhone|iPad/.test(g.navigator?.platform ?? ""),
+    savedShortcut: readSavedShortcut(g),
     installSwitcher: () => installSwitcher(client.paseo),
     installBackForward: () => installHistory(navigateToWorkspace, { paseoShortcuts: true }),
     switcherSettings: makeSettings,
     backForwardSettings: makeBackForwardSettings,
   });
+}
+
+/** The Back / forward shortcuts choice an older Paseo saved (client/web.ts SHORTCUT_KEY). */
+function readSavedShortcut(g: any): unknown {
+  try {
+    return JSON.parse(g.localStorage?.getItem("paseo-switcher:history-shortcut") ?? "null");
+  } catch {
+    return null;
+  }
 }

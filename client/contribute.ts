@@ -26,21 +26,38 @@ export function paseoHasOwnSwitcher(client: unknown): boolean {
   return typeof api?.addAction === "function" && typeof api?.addKeybinding === "function";
 }
 
+/** Paseo 0.20's own keys near Back and Forward: previous/next workspace, its switcher, tabs. */
+export const PASEO_KEYS = new Set([
+  "Cmd+[", "Cmd+]", "Ctrl+[", "Ctrl+]", "Alt+[", "Alt+]",
+  "Ctrl+Tab", "Ctrl+Shift+Tab", "Alt+`", "Alt+Shift+`",
+  "Cmd+Shift+[", "Cmd+Shift+]", "Alt+Shift+[", "Alt+Shift+]",
+]);
+
+const PAIRS: Record<string, { back: string; forward: string }> = {
+  "alt-arrows": { back: "Alt+ArrowLeft", forward: "Alt+ArrowRight" },
+  "ctrl-minus": { back: "Ctrl+-", forward: "Ctrl+Shift+-" },
+  "cmd-brackets": { back: "Cmd+[", forward: "Cmd+]" },
+};
+
 /**
- * Default keys for Back and Forward on Paseo 0.20+. Users change them in Settings → Shortcuts.
- * None of these is a Paseo built-in: Paseo uses Cmd+[ / Cmd+] (and Ctrl+[ / Ctrl+]) for the
- * previous and next workspace in the sidebar, which is why the old Cmd+[ choice is not offered.
+ * Default keys for Back and Forward on Paseo 0.20+; users change them in Settings → Shortcuts.
+ * `saved` is the pair chosen in this plugin's settings on an older Paseo, carried over: "none" means
+ * no keys, a pair Paseo does not use itself stays, and anything else (Cmd+[ is Paseo's previous
+ * workspace, or nothing saved) gets Ctrl+- / Ctrl+Shift+- on macOS and Alt+Left / Alt+Right elsewhere.
  */
-export function backForwardCombos(mac: boolean): { back: string; forward: string } {
-  return mac
-    ? { back: "Ctrl+-", forward: "Ctrl+Shift+-" }
-    : { back: "Alt+ArrowLeft", forward: "Alt+ArrowRight" };
+export function backForwardCombos(mac: boolean, saved?: unknown): { back: string; forward: string } | null {
+  if (saved === "none") return null;
+  const pick = typeof saved === "string" ? PAIRS[saved] : undefined;
+  if (pick && !PASEO_KEYS.has(pick.back) && !PASEO_KEYS.has(pick.forward)) return pick;
+  return PAIRS[mac ? "ctrl-minus" : "alt-arrows"];
 }
 
 export interface ContributeDeps {
   /** Desktop app or web UI; the plugin does nothing on iOS and Android. */
   web: boolean;
   mac: boolean;
+  /** The Back / forward shortcuts choice saved by this plugin on an older Paseo, if any. */
+  savedShortcut?: unknown;
   installSwitcher(): Switcher;
   /** Back and forward alone, with Paseo running the keys (Paseo 0.20+). */
   installBackForward(): HistoryControls;
@@ -74,7 +91,7 @@ function contributeBackForward(
   deps: ContributeDeps,
 ): () => void {
   const history = deps.installBackForward();
-  const combos = backForwardCombos(deps.mac);
+  const combos = backForwardCombos(deps.mac, deps.savedShortcut);
   // The actions, their keys and Command Center rows exist only while Back and forward is on.
   let removeActions: Array<() => void> = [];
   const sync = (enabled: boolean) => {
@@ -95,8 +112,12 @@ function contributeBackForward(
             context: "global",
             run: () => history.forward(),
           }),
-          shortcuts.addKeybinding({ action: "history.back", combo: combos.back }),
-          shortcuts.addKeybinding({ action: "history.forward", combo: combos.forward }),
+          ...(combos
+            ? [
+                shortcuts.addKeybinding({ action: "history.back", combo: combos.back }),
+                shortcuts.addKeybinding({ action: "history.forward", combo: combos.forward }),
+              ]
+            : []),
           shortcuts.addCommandCenterItem({
             id: "history-back",
             action: "history.back",

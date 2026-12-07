@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { backForwardCombos, contribute, paseoHasOwnSwitcher } from "../client/contribute.ts";
+import { backForwardCombos, contribute, PASEO_KEYS, paseoHasOwnSwitcher } from "../client/contribute.ts";
 
 // A fake host that records what the plugin adds and removes. `shortcuts` makes it a Paseo 0.20+
 // host (addAction / addKeybinding), which is also the release that ships Paseo's own switcher.
@@ -53,7 +53,7 @@ function fakeHistory() {
   };
 }
 
-function deps(installed: string[], options: { web?: boolean; mac?: boolean } = {}) {
+function deps(installed: string[], options: { web?: boolean; mac?: boolean; saved?: unknown } = {}) {
   const history = fakeHistory();
   const switcher = {
     history,
@@ -69,6 +69,7 @@ function deps(installed: string[], options: { web?: boolean; mac?: boolean } = {
     deps: {
       web: options.web ?? true,
       mac: options.mac ?? false,
+      savedShortcut: options.saved,
       installSwitcher() {
         installed.push("switcher");
         return switcher;
@@ -133,16 +134,27 @@ test("Paseo 0.20+ on macOS binds Ctrl+- / Ctrl+Shift+-", () => {
 });
 
 test("default Back/Forward keys never take a key Paseo 0.20 binds itself", () => {
-  // Paseo 0.20's built-ins near these keys: workspace previous/next (Cmd+[ ], Ctrl+[ ], Alt+[ ]),
-  // its switcher (Ctrl+Tab, Ctrl+Shift+Tab, Alt+`, Alt+Shift+`) and tabs (Alt+Shift+[ ]).
-  const builtIns = new Set([
-    "Cmd+[", "Cmd+]", "Ctrl+[", "Ctrl+]", "Alt+[", "Alt+]",
-    "Ctrl+Tab", "Ctrl+Shift+Tab", "Alt+`", "Alt+Shift+`",
-    "Cmd+Shift+[", "Cmd+Shift+]", "Alt+Shift+[", "Alt+Shift+]",
-  ]);
-  for (const mac of [true, false]) {
-    for (const combo of Object.values(backForwardCombos(mac))) assert.ok(!builtIns.has(combo), combo);
-  }
+  for (const mac of [true, false])
+    for (const saved of [undefined, "alt-arrows", "ctrl-minus", "cmd-brackets", "junk"])
+      for (const combo of Object.values(backForwardCombos(mac, saved)!)) assert.ok(!PASEO_KEYS.has(combo), combo);
+});
+
+test("the shortcut chosen on an older Paseo carries over", () => {
+  // None: Go back and Go forward exist, with no keys.
+  const off = fakeHost(true);
+  contribute(off.client, deps([], { saved: "none" }).deps);
+  assert.ok(off.live.has("action:history.back"));
+  assert.ok(!off.live.has("key:history.back") && !off.live.has("key:history.forward"));
+  // A pick Paseo does not use itself becomes the default, here on Linux whose default is Alt+arrows.
+  const kept = fakeHost(true);
+  contribute(kept.client, deps([], { saved: "ctrl-minus" }).deps);
+  assert.equal(kept.live.get("key:history.back").combo, "Ctrl+-");
+  assert.equal(kept.live.get("key:history.forward").combo, "Ctrl+Shift+-");
+  // Cmd+[ is Paseo's previous workspace, so it falls back to the platform default.
+  const taken = fakeHost(true);
+  contribute(taken.client, deps([], { saved: "cmd-brackets", mac: true }).deps);
+  assert.equal(taken.live.get("key:history.back").combo, "Ctrl+-");
+  assert.equal(taken.live.get("key:history.forward").combo, "Ctrl+Shift+-");
 });
 
 test("older Paseo: everything mounts as before", () => {

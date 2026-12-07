@@ -30,7 +30,7 @@ Recorded from the real plugin against a test daemon with sample workspaces; pull
 
 Paseo 0.20 has its own workspace switcher: Ctrl+Tab in the desktop app, Alt+` in a browser. On Paseo 0.20 and later this plugin steps aside and adds only [Back and forward](#back-and-forward): the arrows at the top of the sidebar, their keys, mouse side buttons, and **Go back** / **Go forward** in the Command Center. The Ctrl+Tab switcher, its layouts and **Switch workspace (Ctrl+Tab)** below apply to Paseo 0.15 to 0.19.
 
-On 0.20 the Back and Forward keys are listed under **Workspace Switcher** in **Settings → Shortcuts**, next to Paseo's own, where you change them. Their defaults are the same as before: **Ctrl+- / Ctrl+Shift+-** on macOS and **Alt+Left / Alt+Right** elsewhere. The plugin's own shortcut choice is not used there.
+On 0.20 the Back and Forward keys are listed under **Workspace Switcher** in **Settings → Shortcuts**, next to Paseo's own, where you change them. Their defaults are the same as before: **Ctrl+- / Ctrl+Shift+-** on macOS and **Alt+Left / Alt+Right** elsewhere. A pair you chose in the plugin's settings on an older Paseo carries over, and **None** carries over as no keys. **Cmd+[ / Cmd+]** is Paseo's previous and next workspace on 0.20, so that choice goes back to the defaults.
 
 ## Install
 
