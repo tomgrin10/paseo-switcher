@@ -34,7 +34,7 @@ Mouse side buttons and the Command Center's **Go back** and **Go forward** comma
 
 The switcher shows your most recently visited workspaces. Until you have visited enough of them, the rest fill in by latest activity. Agent status follows Paseo's sidebar: a turning ring while an agent runs, amber when it needs input, red when it failed, and green when it finished and you have not looked yet.
 
-In the Thumbnails layout, thumbnails are small images of the workspace view, focused on the conversation. While you stay in a workspace, the plugin refreshes its thumbnail every couple of seconds when the browser is idle. It never does this work while you are switching. Thumbnails are kept in memory only, so a workspace you have not opened since the app started shows "No preview yet" instead. Terminals, embedded previews and images loaded from the web appear blank in thumbnails.
+In the Thumbnails layout, thumbnails are small images of the workspace view, focused on the conversation. While you stay in a workspace, the plugin refreshes its thumbnail every couple of seconds when the browser is idle. It never does this work while you are switching. Thumbnails are saved in the app's local browser storage (IndexedDB), so they survive reloads. The plugin keeps the 12 newest, up to 8 MB in total, and a workspace without a saved thumbnail shows "No preview yet" instead. Terminals, embedded previews and images loaded from the web appear blank in thumbnails.
 
 ## Limits
 
