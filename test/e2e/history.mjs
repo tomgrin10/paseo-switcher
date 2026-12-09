@@ -143,7 +143,7 @@ try {
   await forward();
   await same(b, "Forward restores the next session tab");
 
-  await command("Workspace Switcher: settings");
+  await command("Navigator: settings");
   assert.ok((await current()).path.includes("/plugins/paseo-switcher/"));
   assert.equal(
     await page.getByTestId("pws-history").evaluate((node) => node.parentElement === document.body),
@@ -252,7 +252,7 @@ try {
     console.log("PASS history does not reopen a closed session");
   }
 
-  await command("Workspace Switcher: settings");
+  await command("Navigator: settings");
   const shortcuts = page.locator('[aria-label^="Back / forward shortcuts:"]').first();
   if (builtIn) {
     // The keys live in Paseo's Settings → Shortcuts, so the plugin's own choice is gone, and so
@@ -328,7 +328,7 @@ try {
   assert.equal(await commandText("Go forward"), true);
   assert.equal(await commandText("Switch workspace (Ctrl+Tab)"), !builtIn);
   console.log(`PASS Switch workspace command ${builtIn ? "is gone" : "is listed"}`);
-  await command("Workspace Switcher: settings");
+  await command("Navigator: settings");
   const master = page.getByRole("switch", { name: "Back and forward", exact: true });
   await master.click();
   await pause();

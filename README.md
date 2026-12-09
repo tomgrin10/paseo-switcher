@@ -1,11 +1,17 @@
-# paseo-switcher
+# Navigator
 
 [![npm version](https://img.shields.io/npm/v/paseo-switcher?style=for-the-badge&color=cb3837)](https://www.npmjs.com/package/paseo-switcher)
 [![npm downloads](https://img.shields.io/npm/dm/paseo-switcher?style=for-the-badge&color=cb3837)](https://www.npmjs.com/package/paseo-switcher)
 [![Paseo](https://img.shields.io/badge/Paseo-0.15%20%7C%200.16%20%7C%200.17%20%7C%200.20-8A63D2?style=for-the-badge)](https://paseo.sh)
 [![License](https://img.shields.io/github/license/tomgrin10/paseo-switcher?style=for-the-badge&color=2563eb)](LICENSE)
 
-Arc-style Ctrl+Tab for Paseo workspaces, plus back/forward navigation through workspaces, sessions, tabs, plugin pages and Settings. Hold Ctrl and tap Tab to step through your most recently used workspaces, release Ctrl to switch. A quick Ctrl+Tab flips straight back to the previous workspace without drawing anything. Start typing while it is open to find any workspace by name, project, branch or pull request number.
+Back and forward for Paseo: arrows at the top of the sidebar retrace the workspaces, sessions, tabs, plugin pages and Settings you visited, with keys, mouse side buttons and **Go back** / **Go forward** in the Command Center too. On Paseo 0.15 to 0.19 it also adds Arc-style Ctrl+Tab workspace switching. This plugin was called Workspace Switcher; the npm package is still `paseo-switcher`.
+
+![Switching tabs, then workspaces, then opening Settings; Back three times returns through the other workspace to both tabs, and Forward retraces the way to Settings](docs/media/history.gif)
+
+### Ctrl+Tab on Paseo 0.15 to 0.19
+
+Hold Ctrl and tap Tab to step through your most recently used workspaces, release Ctrl to switch. A quick Ctrl+Tab flips straight back to the previous workspace without drawing anything. Start typing while it is open to find any workspace by name, project, branch or pull request number.
 
 ![Holding Ctrl and tapping Tab to step through recent workspaces, releasing Ctrl to switch, then clicking Back at the top of the sidebar to return and Forward to go again](docs/media/switcher.gif)
 
@@ -30,7 +36,7 @@ Recorded from the real plugin against a test daemon with sample workspaces; pull
 
 Paseo 0.20 has its own workspace switcher: Ctrl+Tab in the desktop app, Alt+` in a browser. On Paseo 0.20 and later this plugin steps aside and adds only [Back and forward](#back-and-forward): the arrows at the top of the sidebar, their keys, mouse side buttons, and **Go back** / **Go forward** in the Command Center. The Ctrl+Tab switcher, its layouts and **Switch workspace (Ctrl+Tab)** below apply to Paseo 0.15 to 0.19.
 
-On 0.20 the Back and Forward keys are listed under **Workspace Switcher** in **Settings → Shortcuts**, next to Paseo's own, where you change them. Their defaults are the same as before: **Ctrl+- / Ctrl+Shift+-** on macOS and **Alt+Left / Alt+Right** elsewhere. A pair you chose in the plugin's settings on an older Paseo carries over, and **None** carries over as no keys. **Cmd+[ / Cmd+]** is Paseo's previous and next workspace on 0.20, so that choice goes back to the defaults.
+On 0.20 the Back and Forward keys are listed under **Navigator** in **Settings → Shortcuts**, next to Paseo's own, where you change them. Their defaults are the same as before: **Ctrl+- / Ctrl+Shift+-** on macOS and **Alt+Left / Alt+Right** elsewhere. A pair you chose in the plugin's settings on an older Paseo carries over, and **None** carries over as no keys. **Cmd+[ / Cmd+]** is Paseo's previous and next workspace on 0.20, so that choice goes back to the defaults.
 
 ## Install
 
@@ -60,7 +66,7 @@ The Command Center has **Switch workspace (Ctrl+Tab)** for browser tabs, where t
 
 The switcher owns Ctrl+Tab and Ctrl+Shift+Tab. A Paseo shortcut bound to either one, such as Next tab, does not fire while the plugin is installed.
 
-**Settings → Plugins → Workspace Switcher** sets the **Layout**, **List** (default) or **Thumbnails**, and how many recent workspaces appear, from 2 to 9 (default 5). Settings and the visit order are saved per device.
+**Settings → Plugins → Navigator** sets the **Layout**, **List** (default) or **Thumbnails**, and how many recent workspaces appear, from 2 to 9 (default 5). Settings and the visit order are saved per device.
 
 Status follows Paseo's sidebar: a turning ring while an agent runs, amber when it needs input, red when it failed, and green when it finished and you have not looked yet.
 
@@ -70,11 +76,9 @@ With [Follow-up](https://github.com/tomgrin10/paseo-follow-up) installed, each r
 
 The arrows at the top of the sidebar retrace the places you visited, including the selected session or tab inside a workspace. Open plugin settings from a session, press Back to return to that session, then Forward to revisit the settings page. Closed tabs are skipped; opening something new after going Back clears the forward branch.
 
-![Switching tabs, then workspaces, then opening Settings; Back three times returns through the other workspace to both tabs, and Forward retraces the way to Settings](docs/media/history.gif)
-
 History stays in memory for the current window and starts fresh on reload. It is separate from Ctrl+Tab's recent-workspace order.
 
-Mouse side buttons and the Command Center's **Go back** / **Go forward** commands use the same history. The default keyboard shortcuts are **Ctrl+- / Ctrl+Shift+-** on macOS and **Alt+Left / Alt+Right** elsewhere. **Settings → Plugins → Workspace Switcher → Navigation history** changes the shortcut pair (including **Cmd+[ / Cmd+]** or **None**) and hides or shows the arrows. On Paseo 0.20 and later, change the keys in **Settings → Shortcuts** instead. Turn **Back and forward** off to disable the feature entirely: no arrows, shortcuts, mouse side-button handling or Go back / Go forward commands, and no history is recorded. Those keys and buttons then reach Paseo unchanged.
+Mouse side buttons and the Command Center's **Go back** / **Go forward** commands use the same history. The default keyboard shortcuts are **Ctrl+- / Ctrl+Shift+-** on macOS and **Alt+Left / Alt+Right** elsewhere. **Settings → Plugins → Navigator → Navigation history** changes the shortcut pair (including **Cmd+[ / Cmd+]** or **None**) and hides or shows the arrows. On Paseo 0.20 and later, change the keys in **Settings → Shortcuts** instead. Turn **Back and forward** off to disable the feature entirely: no arrows, shortcuts, mouse side-button handling or Go back / Go forward commands, and no history is recorded. Those keys and buttons then reach Paseo unchanged.
 
 For a Logitech mouse on macOS, if the built-in Back/Forward assignments do nothing, create an app-specific **Paseo** profile in Logi Options+. Assign the side buttons to **Keyboard shortcut → Ctrl+-** and **Ctrl+Shift+-**, and select that same shortcut pair in the plugin. This uses Control, not Command. The plugin also accepts raw mouse buttons and BrowserBack/BrowserForward key events; native macOS commands that never reach the app need the shortcut mapping.
 

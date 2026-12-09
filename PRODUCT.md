@@ -1,4 +1,4 @@
-# Workspace Switcher
+# Navigator
 
 <!-- impeccable:product-schema 1 -->
 

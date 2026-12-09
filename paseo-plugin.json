@@ -1,11 +1,11 @@
 {
   "id": "paseo-switcher",
-  "name": "Workspace Switcher",
+  "name": "Navigator",
   "icon": "assets/icon.png",
-  "description": "Back and forward through workspaces, sessions, tabs, plugin pages and Settings. On Paseo 0.15 to 0.19 it also adds Ctrl+Tab workspace switching with type to find; Paseo 0.20 has its own switcher.",
+  "description": "Back and forward through workspaces, sessions, tabs, plugin pages and Settings, with arrows at the top of the sidebar, keys, mouse side buttons and the Command Center. On Paseo 0.15 to 0.19 it also adds Ctrl+Tab workspace switching with type to find; Paseo 0.20 has its own switcher.",
   "media": [
-    "docs/media/switcher.gif",
     "docs/media/history.gif",
+    "docs/media/switcher.gif",
     "docs/media/switcher-list-dark.png",
     "docs/media/switcher-filter-dark.png",
     "docs/media/switcher-list-light.png",

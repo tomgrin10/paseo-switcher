@@ -1,7 +1,7 @@
 {
   "name": "paseo-switcher",
   "type": "module",
-  "version": "1.4.1",
+  "version": "1.4.2-beta.0",
   "license": "MIT",
   "description": "Back and forward through Paseo workspaces, sessions, tabs, plugin pages and Settings, plus Ctrl+Tab workspace switching on Paseo 0.15 to 0.19.",
   "repository": {
@@ -16,6 +16,8 @@
     "paseo-plugin",
     "workspaces",
     "switcher",
+    "navigator",
+    "back-forward",
     "keyboard",
     "ctrl-tab"
   ],
