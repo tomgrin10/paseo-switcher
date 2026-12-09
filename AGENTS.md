@@ -2,7 +2,7 @@
 
 ## Project
 
-- This is the Paseo plugin `paseo-switcher`, an Arc-style Ctrl+Tab workspace switcher.
+- This is the Paseo plugin `paseo-switcher`, shown to users as **Navigator** (Tom, 2026-12-09): Back and forward on every Paseo, plus the Arc-style Ctrl+Tab workspace switcher on Paseo 0.15 to 0.19. Only the shown name changed: the plugin id and npm package `paseo-switcher`, the repo name, the settings screen id `switcher`, the Command Center ids and every `paseo-switcher:*` storage key stay as they are so installs update in place with their settings. `test/name.test.ts` holds both.
 - Keep `paseo-plugin.json`, `package.json`, the README compatibility badge, and install commands aligned.
 - `requirements.paseo` is `>=0.15.0` with no upper bound (Tom, 2026-11-19, Q104). Paseo refuses a plugin on any version outside the range, prereleases included (it accepts a version when the version or its stable core satisfies the range), so a ceiling like `<0.17.0` kept the switcher off Paseo 0.17.0-beta.1 entirely. Page-structure drift degrades the switcher (strip or history stops working) without breaking Paseo, so a new Paseo minor loads it at once; run both e2e suites on each new minor's first beta, fix what drifted, and add the minor to the README badge. `test/compat.test.ts` applies Paseo's rule to the manifest.
 - Read the current plugin docs at <https://paseo.sh/docs/plugins> and <https://paseo.sh/docs/plugins/reference> before changing runtime code.

@@ -384,7 +384,7 @@ async function collapsedSidebar(page) {
 async function settings(page) {
   await page.keyboard.press("Control+k");
   await page.waitForTimeout(700);
-  await page.keyboard.type("Workspace Switcher: settings");
+  await page.keyboard.type("Navigator: settings");
   await page.waitForTimeout(700);
   await page.keyboard.press("Enter");
   await page.waitForTimeout(1500);
@@ -421,7 +421,7 @@ async function listLayout(page) {
   await boot(page);
   await page.keyboard.press("Control+k");
   await page.waitForTimeout(700);
-  await page.keyboard.type("Workspace Switcher: settings");
+  await page.keyboard.type("Navigator: settings");
   await page.waitForTimeout(700);
   await page.keyboard.press("Enter");
   await page.waitForTimeout(1500);

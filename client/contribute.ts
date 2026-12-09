@@ -67,9 +67,9 @@ export interface ContributeDeps {
 
 const SETTINGS_ITEM = {
   id: "switcher-settings",
-  title: "Workspace Switcher: settings",
+  title: "Navigator: settings",
   icon: "Settings",
-  keywords: ["workspace", "switcher", "back", "forward", "history"],
+  keywords: ["navigator", "workspace", "switcher", "back", "forward", "history"],
   context: "global" as const,
   onSelect({ openSettings }: { openSettings(id: string): void }) {
     openSettings("switcher");
@@ -136,7 +136,7 @@ function contributeBackForward(
   const removers = [
     client.addSettingsScreen({
       id: "switcher",
-      title: "Workspace Switcher",
+      title: "Navigator",
       icon: "GalleryHorizontal",
       Component: deps.backForwardSettings(history),
     }),
@@ -187,7 +187,7 @@ function contributeSwitcher(client: PluginClientContext, deps: ContributeDeps): 
   const removers = [
     client.addSettingsScreen({
       id: "switcher",
-      title: "Workspace Switcher",
+      title: "Navigator",
       icon: "GalleryHorizontal",
       Component: deps.switcherSettings(switcher),
     }),
@@ -203,7 +203,7 @@ function contributeSwitcher(client: PluginClientContext, deps: ContributeDeps): 
     }),
     client.addCommandCenterItem({
       ...SETTINGS_ITEM,
-      keywords: ["workspace", "switcher", "limit", "recent"],
+      keywords: ["navigator", "workspace", "switcher", "limit", "recent", "back", "forward"],
     }),
   ];
   return () => {

@@ -1,4 +1,4 @@
-Arc-style workspace switching for the Paseo desktop app. Hold Ctrl and tap Tab to step through your most recently used workspaces, shown as a list with each one's full name, branch, pull request and agent status. Release Ctrl to switch. A quick Ctrl+Tab flips straight back to the previous workspace without drawing anything. Start typing while it is open to find any workspace by name, project, branch or pull request number.
+Back and forward for Paseo: arrows at the top of the sidebar retrace the workspaces, sessions, tabs, plugin pages and Settings you visited, with keys, mouse side buttons and Go back / Go forward in the Command Center too. On Paseo 0.15 to 0.19 it also adds Arc-style Ctrl+Tab workspace switching: hold Ctrl and tap Tab to step through your most recently used workspaces, shown as a list with each one's full name, branch, pull request and agent status, and release Ctrl to switch. A quick Ctrl+Tab flips straight back to the previous workspace without drawing anything. Start typing while it is open to find any workspace by name, project, branch or pull request number.
 
 ## On Paseo 0.20 and later
 
@@ -22,7 +22,7 @@ Mouse side buttons and the Command Center's **Go back** and **Go forward** comma
 
 ## Settings
 
-**Settings → Plugins → Workspace Switcher** saves preferences on each device along with the recent-workspace order:
+**Settings → Plugins → Navigator** saves preferences on each device along with the recent-workspace order:
 
 - **Layout**: **List** (the default) shows each workspace's full name, project, branch, pull request and checks, diff stat, unpushed commits, and what its agent is doing and for how long. It takes no thumbnails. **Thumbnails** shows a row of cards with a preview of each workspace instead.
 - **Workspaces shown**: how many recent workspaces appear, 2 to 9, default 5.
