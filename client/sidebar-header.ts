@@ -7,11 +7,19 @@
 //   Windows/Linux.
 // So the header is whatever sits right before the nav block (the group, or its scroll
 // viewport), and it holds the arrows only when it is at least one row high.
+// - 0.21: Search and New workspace left the nav rows for icon buttons in the sidebar's top bar
+//   (DesktopSidebarTopChrome: [sidebar button?, flex spacer, actions [search, new workspace]]),
+//   on desktop and plain web alike, and the sessions row is gone. A narrow New workspace is
+//   that icon button: the arrows go into the bar, right before the actions cluster.
 
 type Element = any;
 
 /** Shorter than this, the space above the nav rows is a drag strip, not a header row. */
 export const MIN_HEADER_HEIGHT = 28;
+/** Narrower than this, New workspace is an icon button (0.21's top bar), not a nav row. */
+export const MAX_ICON_BUTTON_WIDTH = 56;
+/** Taller than this, the box around an icon button is not a bar, so its shape is unknown. */
+const MAX_BAR_HEIGHT = 84;
 const NAV_GROUP =
   '[data-testid="sidebar-sessions"], [data-testid="sidebar-search"]';
 const NAV_SCROLL = '[data-testid="sidebar-nav-scroll"]';
@@ -22,12 +30,16 @@ export interface SidebarHeader {
   /** Without a chrome row, the spacer goes into `parent`, right before `before`. */
   parent: Element;
   before: Element;
+  /** In a top bar: the arrows end right before this element (Paseo's own buttons). */
+  end?: Element | null;
 }
 
 export function findSidebarHeader(
   newWorkspaceRow: Element,
   spacer: Element,
 ): SidebarHeader | null {
+  if (newWorkspaceRow.getBoundingClientRect().width < MAX_ICON_BUTTON_WIDTH)
+    return findTopBar(newWorkspaceRow);
   let group = newWorkspaceRow.parentElement;
   while (group && !group.querySelector(NAV_GROUP)) group = group.parentElement;
   // All other built-in rows may be hidden in Settings > Sidebar.
@@ -43,4 +55,16 @@ export function findSidebarHeader(
       ? previous
       : null;
   return { chrome, parent, before: block };
+}
+
+function findTopBar(button: Element): SidebarHeader | null {
+  let cluster = button;
+  let bar = button.parentElement;
+  while (bar && bar.getBoundingClientRect().height < MIN_HEADER_HEIGHT) {
+    cluster = bar;
+    bar = bar.parentElement;
+  }
+  // An unknown shape returns nothing, so the arrows keep their last good place.
+  if (!bar || bar.getBoundingClientRect().height > MAX_BAR_HEIGHT) return null;
+  return { chrome: bar, parent: bar, before: cluster, end: cluster };
 }

@@ -6,7 +6,7 @@ Two layers:
 | --- | --- | --- |
 | `npm run verify` | Typecheck and unit tests for the ordering logic (`test/model.test.ts`) | Nothing |
 | `npm run e2e` | Behavior and performance in Paseo's real web UI, against a throwaway daemon (`test/e2e/run.mjs`) | A throwaway daemon with this plugin installed (see below) |
-| `npm run e2e:header` | Where the history arrows sit on the 0.16 and 0.17 sidebar headers, desktop and web, in a real browser on static fixtures | Chromium only, no daemon |
+| `npm run e2e:header` | Where the history arrows sit on the 0.16, 0.17 and 0.21 sidebar headers, desktop and web, in a real browser on static fixtures | Chromium only, no daemon |
 | `npm run e2e:history -- --reload` | Back/forward through session tabs, workspaces and plugin settings; mouse, shortcuts, history branching, the off switch and cleanup | The same throwaway daemon, with a workspace that has two open tabs |
 
 Run `npm run e2e -- --reload` before a release. It also reloads the plugin with `paseo plugin reload paseo-switcher` and checks that it cleans up after itself. Add `--headed` to watch the browser if you have a display.

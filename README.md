@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/paseo-switcher?style=for-the-badge&color=cb3837)](https://www.npmjs.com/package/paseo-switcher)
 [![npm downloads](https://img.shields.io/npm/dm/paseo-switcher?style=for-the-badge&color=cb3837)](https://www.npmjs.com/package/paseo-switcher)
-[![Paseo](https://img.shields.io/badge/Paseo-0.15%20%7C%200.16%20%7C%200.17%20%7C%200.20-8A63D2?style=for-the-badge)](https://paseo.sh)
+[![Paseo](https://img.shields.io/badge/Paseo-0.15%20%7C%200.16%20%7C%200.17%20%7C%200.20%20%7C%200.21-8A63D2?style=for-the-badge)](https://paseo.sh)
 [![License](https://img.shields.io/github/license/tomgrin10/paseo-switcher?style=for-the-badge&color=2563eb)](LICENSE)
 
 Back and forward for Paseo: arrows at the top of the sidebar retrace the workspaces, sessions, tabs, plugin pages and Settings you visited, with keys, mouse side buttons and **Go back** / **Go forward** in the Command Center too. On Paseo 0.15 to 0.19 it also adds Arc-style Ctrl+Tab workspace switching. This plugin was called Workspace Switcher; the npm package is still `paseo-switcher`.
@@ -92,7 +92,7 @@ A quick tap does no drawing at all, only a click on the previous workspace. The 
 
 ## Limits
 
-- The plugin reads Paseo's page structure, which is not a public plugin API, so a new Paseo version can break parts of it until it gets an update. It is tested on Paseo 0.15, 0.16, 0.17 and 0.20.
+- The plugin reads Paseo's page structure, which is not a public plugin API, so a new Paseo version can break parts of it until it gets an update. It is tested on Paseo 0.15, 0.16, 0.17, 0.20 and 0.21.
 - It runs in the desktop app and the web UI, and does nothing on iOS and Android.
 - In the Thumbnails layout, a workspace shows "No preview yet" until you have opened it once. Previews are kept across reloads in the app's local storage (the 12 most recent).
 - The switcher lists the workspaces of the host you are on. Recent workspaces from another host keep their sidebar name but show no details.

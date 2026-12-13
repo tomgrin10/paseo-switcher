@@ -11,7 +11,8 @@ interface Node {
   parentElement: Node | null;
   previousElementSibling: Node | null;
   nextElementSibling: Node | null;
-  getBoundingClientRect(): { height: number };
+  width?: number;
+  getBoundingClientRect(): { height: number; width?: number };
   querySelector(selector: string): Node | null;
   closest(selector: string): Node | null;
   insertBefore(node: Node, before: Node): void;
@@ -39,7 +40,9 @@ function el(
       const i = list.indexOf(this);
       return i < 0 ? null : (list[i + 1] ?? null);
     },
-    getBoundingClientRect: () => ({ height }),
+    getBoundingClientRect() {
+      return { height, width: this.width };
+    },
     querySelector(selector) {
       const want = ids(selector);
       const walk = (n: Node): Node | null => {
@@ -137,4 +140,36 @@ test("0.16: an inserted spacer is never taken for the chrome row", () => {
   const dragArea = el(undefined, 156, [spacer, group]);
   el(undefined, 600, [dragArea]);
   assert.equal(findSidebarHeader(row, spacer)?.chrome, null);
+});
+
+// 0.21: Search and New workspace are 26px icon buttons in the sidebar's top bar,
+// [sidebar button, flex spacer, actions [search, new workspace]], and the sessions row is gone.
+function topBar() {
+  const button = Object.assign(el("sidebar-global-new-workspace", 26), { width: 26 });
+  const search = Object.assign(el("sidebar-search", 26), { width: 26 });
+  const actions = el(undefined, 26, [search, button]);
+  const bar = el(undefined, 36, [el(undefined, 26), el(undefined, 0), actions]);
+  return { button, actions, bar };
+}
+
+test("0.21: the arrows go into the top bar, right before Search and New workspace", () => {
+  const { button, actions, bar } = topBar();
+  el(undefined, 900, [el(undefined, 36, [bar]), el(undefined, 800)]);
+  const header = findSidebarHeader(button, el(undefined, 36));
+  assert.equal(header?.chrome, bar);
+  assert.equal(header?.end, actions);
+});
+
+test("0.21: an inserted spacer never lands inside the top bar", () => {
+  const { button, bar } = topBar();
+  el(undefined, 900, [el(undefined, 36, [bar])]);
+  const header = findSidebarHeader(button, el(undefined, 36));
+  // A chrome row means no spacer at all: web.ts only inserts one when chrome is null.
+  assert.notEqual(header?.chrome, null);
+});
+
+test("an icon button in an unknown shape finds nothing, so the arrows keep their place", () => {
+  const button = Object.assign(el("sidebar-global-new-workspace", 26), { width: 26 });
+  el(undefined, 900, [el(undefined, 20, [button])]);
+  assert.equal(findSidebarHeader(button, el(undefined, 36)), null);
 });
