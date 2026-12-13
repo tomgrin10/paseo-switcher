@@ -5,6 +5,8 @@
 //   0.16 web      drag area [nav group]
 //   0.17 desktop  drag area [chrome row 36px], sidebar-nav-scroll [nav group], separator
 //   0.17 web      drag area [drag strip 8px], sidebar-nav-scroll [nav group], separator
+//   0.21 desktop  drag area [top bar 36px [traffic lights, spacer, actions [search, new]]]
+//   0.21 web      drag area [top bar 36px [sidebar button, spacer, actions [search, new]]]
 // Usage: node test/e2e/sidebar-header.mjs [--client <dir>] [--out <dir>]
 // --client points at another checkout's client/ (to render "before"); --out writes PNGs.
 
@@ -51,6 +53,14 @@ const chromeRow = `<div class="chrome" data-fixture="chrome">
 </div>`;
 const scroll = (inner) =>
   `<div data-testid="sidebar-nav-scroll" class="navscroll"><div>${inner}</div></div><div data-testid="sidebar-nav-separator" class="sep"></div>`;
+// 0.21 (DesktopSidebarTopChrome): Search and New workspace are 26px icon buttons on the right of
+// the top bar; the sidebar button shows on the left unless window controls sit there.
+const icon = (testid, label, path) =>
+  `<button class="iconbtn" data-testid="${testid}" aria-label="${label}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b6b73" stroke-width="1.75"><path d="${path}"/></svg></button>`;
+const topBar = (leading) => `<div class="drag"><div class="topbar" data-fixture="topbar">${leading}<div class="flex"></div>
+  <div class="actions">${icon("sidebar-search", "Search", "m21 21-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14")}${icon("sidebar-global-new-workspace", "New workspace", "M12 5v14M5 12h14")}</div>
+</div></div>`;
+const lights = `<span class="light" data-fixture="leading" style="background:#ff5f57"></span><span class="light" style="background:#febc2e"></span><span class="light" style="background:#28c840"></span>`;
 const SHAPES = {
   "0.16-desktop": {
     chrome: true,
@@ -68,6 +78,13 @@ const SHAPES = {
     chrome: false,
     html: `<div class="drag"><div class="strip" data-testid="sidebar-nav-drag-strip"></div></div>${scroll(navGroup)}`,
   },
+  "0.21-desktop": { topbar: true, html: topBar(lights) },
+  "0.21-web": {
+    topbar: true,
+    html: topBar(
+      `<button class="collapse" data-fixture="leading" aria-label="Collapse sidebar" style="margin-left:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>`,
+    ),
+  },
 };
 
 const page = (html) => `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -80,6 +97,10 @@ body { margin:0; font:13px/1.2 -apple-system, "Segoe UI", sans-serif; background
 .light { width:12px; height:12px; border-radius:50%; }
 .collapse { margin-left:14px; appearance:none; border:0; background:none; color:var(--muted); width:28px; height:28px; display:flex; align-items:center; justify-content:center; padding:0; }
 .strip { height:8px; }
+.topbar { position:relative; height:36px; display:flex; flex-direction:row; align-items:center; gap:8px; padding:0 8px 0 16px; }
+.flex { flex:1; }
+.actions { display:flex; flex-direction:row; align-items:center; gap:2px; margin-right:4px; }
+.iconbtn { appearance:none; border:0; background:none; width:26px; height:26px; display:flex; align-items:center; justify-content:center; padding:0; }
 .navscroll { flex-grow:0; flex-shrink:1; max-height:50%; overflow:auto; }
 .group { gap:2px; padding-bottom:6px; display:flex; flex-direction:column; }
 .row, .ws { height:32px; display:flex; align-items:center; gap:8px; padding:0 12px; }
@@ -92,7 +113,7 @@ body { margin:0; font:13px/1.2 -apple-system, "Segoe UI", sans-serif; background
 const browser = await chromium.launch({ headless: true });
 let failures = 0;
 try {
-  for (const [shape, { chrome, html }] of Object.entries(SHAPES)) {
+  for (const [shape, { chrome, topbar, html }] of Object.entries(SHAPES)) {
     for (const colorScheme of values.out ? ["light", "dark"] : ["light"]) {
       const context = await browser.newContext({
         viewport: { width: 640, height: 360 },
@@ -126,7 +147,28 @@ try {
         .boundingBox();
       const sidebar = await box(".sidebar");
       const checks = [];
-      if (chrome) {
+      if (topbar) {
+        const bar = await box('[data-fixture="topbar"]');
+        const search = await box('[data-testid="sidebar-search"]');
+        const leading = await box('[data-fixture="leading"]');
+        checks.push(
+          ["arrows sit in the top bar", Math.abs(toolbar.y - bar.y) < 1],
+          [
+            "arrows end right before Search",
+            toolbar.x + toolbar.width <= search.x + 0.5 &&
+              search.x - (toolbar.x + toolbar.width) < 8,
+          ],
+          [
+            "arrows clear the sidebar button or window controls",
+            toolbar.x >= leading.x + leading.width,
+          ],
+          [
+            "no spacer in the sidebar",
+            (await tab.locator(".pws-history-spacer").count()) === 0,
+          ],
+          ["Paseo's buttons did not move", Math.abs(row.y - rowBefore.y) < 1 && Math.abs(row.x - rowBefore.x) < 1],
+        );
+      } else if (chrome) {
         const chromeBox = await box('[data-fixture="chrome"]');
         const collapse = await box('[data-fixture="collapse"]');
         checks.push(
@@ -163,10 +205,22 @@ try {
           ],
         );
       }
+      if (!topbar)
+        checks.push([
+          "arrows are right-aligned in the sidebar",
+          Math.abs(toolbar.x + toolbar.width - (sidebar.x + sidebar.width - 1)) <
+            2,
+        ]);
+      // Every shape: the arrows are on screen and visible, never parked below the window.
+      const viewport = tab.viewportSize();
       checks.push([
-        "arrows are right-aligned in the sidebar",
-        Math.abs(toolbar.x + toolbar.width - (sidebar.x + sidebar.width - 1)) <
-          2,
+        "arrows are visible on screen",
+        toolbar.y >= 0 &&
+          toolbar.y + toolbar.height <= viewport.height &&
+          toolbar.x >= 0 &&
+          (await tab
+            .getByTestId("pws-history")
+            .evaluate((node) => getComputedStyle(node).visibility === "visible")),
       ]);
       for (const [name, ok] of checks) {
         if (colorScheme !== "light") break;

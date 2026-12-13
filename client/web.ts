@@ -11,7 +11,8 @@ import { findSidebarHeader } from "./sidebar-header";
 
 // Paseo 0.15 DOM contracts, alongside switcher.ts's workspace-row/deck contracts:
 // - sidebar-global-new-workspace and sidebar-sessions/search share the nav group; the header
-//   row above it is found in sidebar-header.ts (sidebar-nav-scroll on 0.17)
+//   row above it is found in sidebar-header.ts (sidebar-nav-scroll on 0.17; on 0.21 both are
+//   icon buttons in the sidebar's top bar)
 // - workspace-tab-<deterministic ID>, aria-selected; workspace-pane-<pane ID>
 // - settings-sidebar and settings-back-to-workspace: the Settings header below window controls
 // All DOM access stays in this web-only adapter; native installs are a no-op.
@@ -332,17 +333,22 @@ export function installHistory(
   let positionAnchor: Element = null;
   let positioned = false;
   const resizeObserver = g.ResizeObserver ? new g.ResizeObserver(schedule) : null;
-  function position(anchor: Element) {
-    if (!anchor?.isConnected) return;
+  /** False when the anchor can't be measured; the caller then keeps the last good place. */
+  function position(anchor: Element, end?: Element | null): boolean {
+    if (!anchor?.isConnected) return false;
     if (positionAnchor !== anchor) {
       resizeObserver?.disconnect();
       resizeObserver?.observe(anchor);
       positionAnchor = anchor;
     }
     const rect = anchor.getBoundingClientRect();
-    if (rect.width < 1 || rect.height < 1) return;
+    if (rect.width < 1 || rect.height < 1) return false;
+    const endRect = end?.isConnected ? end.getBoundingClientRect() : null;
+    const right =
+      endRect && endRect.width >= 1 ? Math.min(rect.right, endRect.left) : rect.right;
+    const width = toolbar.offsetWidth || toolbarWidth;
     const styles: Record<string, string> = {
-      left: `${Math.max(rect.left, rect.right - toolbarWidth)}px`,
+      left: `${Math.max(rect.left, right - width)}px`,
       top: `${rect.top}px`,
       height: `${Math.max(rect.height, coarsePointer ? 48 : 28)}px`,
       visibility: "visible",
@@ -350,6 +356,7 @@ export function installHistory(
     for (const [name, value] of Object.entries(styles))
       if (toolbar.style[name] !== value) toolbar.style[name] = value;
     positioned = true;
+    return true;
   }
   const buttons = ([-1, 1] as const).map((direction) => {
     const button = doc.createElement("button");
@@ -418,17 +425,27 @@ export function installHistory(
     const candidate = byId("sidebar-global-new-workspace");
     const row = candidate?.checkVisibility() ? candidate : null;
     const header = row && findSidebarHeader(row, spacer);
-    if (header) {
-      const { chrome, parent, before } = header;
-      toolbar.className = chrome ? "pws-history pws-history-chrome" : "pws-history";
+    // A spacer only reserves a row in a column; inside a row of buttons it would be 0px wide.
+    const spacerFits = header && (header.chrome || !isRow(header.parent));
+    if (header && spacerFits) {
+      const { chrome, parent, before, end } = header;
+      toolbar.className = end
+        ? "pws-history pws-history-chrome pws-history-topbar"
+        : chrome
+          ? "pws-history pws-history-chrome"
+          : "pws-history";
       if (chrome) spacer.remove();
       else if (spacer.parentElement !== parent || spacer.nextElementSibling !== before)
         parent.insertBefore(spacer, before);
-      position(chrome || spacer);
-      // Match the host's sidebar label in both themes, including custom themes.
-      const label = row.querySelector('[dir="auto"]');
-      if (label) toolbar.style.color = win.getComputedStyle(label).color;
-    } else {
+      if (position(chrome || spacer, end)) {
+        // Match the host's sidebar label (or icon, in a top bar) in both themes, custom too.
+        const color = hostColor(row);
+        if (color) toolbar.style.color = color;
+        return;
+      }
+    }
+    spacer.remove();
+    {
       // Missing anchors are normal during routed workspace loading. Keep the last good position
       // instead of removing/reparenting the buttons or jumping under the native traffic lights.
       if (win.innerWidth < 720) toolbar.style.visibility = "hidden";
@@ -438,6 +455,19 @@ export function installHistory(
         toolbar.style.visibility = "visible";
       }
     }
+  }
+  function isRow(node: Element): boolean {
+    const { display, flexDirection } = win.getComputedStyle(node);
+    return display.endsWith("flex") && flexDirection.startsWith("row");
+  }
+  function hostColor(row: Element): string | null {
+    const label = row.querySelector('[dir="auto"]');
+    if (label) return win.getComputedStyle(label).color;
+    const icon = row.querySelector("svg");
+    if (!icon) return null;
+    const stroke = icon.getAttribute("stroke");
+    if (stroke && stroke !== "currentColor" && stroke !== "none") return stroke;
+    return win.getComputedStyle(icon).color;
   }
   function clearSettingsAnchor() {
     settingsAnchor?.classList.remove("pws-history-settings-anchor");
@@ -550,11 +580,13 @@ export function installHistory(
 }
 
 const CSS = `
-.pws-history { position:fixed; z-index:100; box-sizing:border-box; width:78px; display:flex; align-items:center; justify-content:flex-end; gap:2px; height:36px; padding:0 10px; flex-shrink:0; -webkit-app-region:no-drag; }
+.pws-history { position:fixed; z-index:100; visibility:hidden; box-sizing:border-box; width:78px; display:flex; align-items:center; justify-content:flex-end; gap:2px; height:36px; padding:0 10px; flex-shrink:0; -webkit-app-region:no-drag; }
 .pws-history-spacer { height:36px; flex-shrink:0; pointer-events:none; }
 .pws-history-settings-anchor { position:relative; }
 .pws-history-settings-back { padding-right:78px !important; }
 .pws-history-floating { left:140px; top:4px; color:CanvasText; }
+.pws-history-topbar { width:auto; padding:0 2px 0 0; }
+.pws-history-topbar button { width:26px; height:26px; }
 .pws-history button { appearance:none; border:0; background:transparent; color:inherit; width:28px; height:28px; border-radius:6px; display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; -webkit-app-region:no-drag; }
 .pws-history button:hover:enabled { background:color-mix(in srgb, currentColor 10%, transparent); }
 .pws-history button:active:enabled { background:color-mix(in srgb, currentColor 16%, transparent); }

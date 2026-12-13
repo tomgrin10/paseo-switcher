@@ -295,13 +295,37 @@ try {
   }
   const toolbar = await page.getByTestId("pws-history").boundingBox();
   const newRow = await page.getByTestId("sidebar-global-new-workspace").boundingBox();
-  assert.ok(toolbar.y < newRow.y, "Arrows sit above the sidebar rows");
-  console.log("PASS toolbar placement above sidebar navigation");
+  // 0.15-0.20: above the nav rows. 0.21: in the top bar, right before Search and New workspace.
+  const topBar = newRow.width < 56;
+  if (topBar)
+    assert.ok(
+      toolbar.y <= newRow.y && toolbar.y + toolbar.height >= newRow.y + newRow.height &&
+        toolbar.x + toolbar.width <= newRow.x,
+      "Arrows sit in the top bar, before Paseo's buttons",
+    );
+  else assert.ok(toolbar.y < newRow.y, "Arrows sit above the sidebar rows");
+  console.log(`PASS toolbar placement ${topBar ? "in the top bar" : "above sidebar navigation"}`);
   await page.setViewportSize({ width: 440, height: 844 });
   await pause();
   await page.screenshot({ path: "test/artifacts/history-440.png" });
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-  console.log("PASS compact viewport has no horizontal overflow");
+  // Only this plugin's elements may not overflow. Paseo 0.21 itself widens the page with an
+  // off-screen textarea at this width; that is logged, not failed.
+  const overflow = await page.evaluate(() => {
+    const wide = [...document.querySelectorAll("body *")].filter(
+      (el) => el.getBoundingClientRect().right > innerWidth + 1,
+    );
+    const name = (el) => `${el.tagName.toLowerCase()} ${String(el.className).slice(0, 40)}`;
+    return {
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth,
+      ours: wide.filter((el) => el.closest('[class^="pws-"], [data-testid^="pws-"]')).map(name),
+      host: wide.slice(0, 5).map(name),
+    };
+  });
+  assert.deepEqual(overflow.ours, [], JSON.stringify(overflow));
+  if (overflow.scrollWidth > overflow.innerWidth)
+    console.log(`NOTE Paseo overflows at 440px: ${overflow.host.join(", ")}`);
+  console.log("PASS compact viewport: the arrows add no horizontal overflow");
   await page.setViewportSize({ width: 1280, height: 900 });
 
   await page.reload();
