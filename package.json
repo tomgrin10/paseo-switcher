@@ -3,7 +3,7 @@
   "type": "module",
   "version": "1.4.3",
   "license": "MIT",
-  "description": "Back and forward through Paseo workspaces, sessions, tabs, plugin pages and Settings, plus Ctrl+Tab workspace switching on Paseo 0.15 to 0.19.",
+  "description": "Back and forward through the Paseo workspaces, sessions and pages you visited.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tomgrin10/paseo-switcher.git"
