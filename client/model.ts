@@ -1,4 +1,4 @@
-import { layoutQueries } from "./layout-swap.ts";
+import { layoutQueries } from "./layout-swap/index.mjs";
 // Pure ordering logic, kept free of DOM and React so it is easy to test.
 
 export interface WorkspaceInfo {

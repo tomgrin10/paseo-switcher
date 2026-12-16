@@ -1,4 +1,4 @@
-import { LayoutCapture, layoutQueries } from "./layout-swap";
+import { LayoutCapture, layoutQueries } from "./layout-swap/index.mjs";
 import type { PluginClientContext } from "@getpaseo/plugin/client";
 import { installHistory, type HistoryControls } from "./web";
 import { CARD_MAX, PEEK, stripFit } from "./strip";
