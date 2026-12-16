@@ -30,7 +30,7 @@
 ## Verification and release
 
 - Release permission (Tom, 2026-12-08: "Please don't release minor version before me approving the release notes in an rc" / "patch versions are fine, I trust you"). Features and fixes ship as betas by default; betas need no ask. A minor or major stable (`X.Y.0`, npm `latest`) ships only after an rc (`X.Y.0-rc.N`) carried its final curated notes, was installed, and Tom approved those notes: cut the rc, install it, tell him, and wait. His OK naming the version is not enough on its own; never infer it from a plan. A patch (fixes only) needs no per-version ask: beta first, then tell Tom it shipped. A hotfix is a patch too and needs no ask either (Tom, 2026-12-05: "If it's not that hard I give you perms to release a patch by yourself"); it may skip its own beta when the fixed code already ran live in a beta. Tell Tom after it ships. For this directory-installed plugin, installing merged main on Tom's VM counts as a beta.
-- **Betas.** Tag `vX.Y.Z-beta.N` after bumping `package.json` and its lockfile to that version. `publish-npm.yml` publishes any version containing `-` with `--tag beta` (`scripts/check-dist-tag.mjs`), then verifies after publishing, on the retry path too, that the expected dist-tag points at the version and that a prerelease is never `latest`. Mark the GitHub release as a prerelease (`gh release create vX.Y.Z-beta.N --prerelease --latest=false`). `test/release-channel.test.ts` guards the publish command and the post-publish check.
+- **Betas.** Tag `vX.Y.Z-beta.N` after bumping `package.json` and its lockfile to that version. The publish workflow puts it on npm's `beta` dist-tag and marks the GitHub release a prerelease (see Release notes and channels).
 - Pull requests and `main` run `npm run verify` and `npm pack --dry-run` in CI (`.github/workflows/verify.yml`). Check them with `gh pr checks`.
 - Run `npm ci`, `npm run verify`, and `npm pack --dry-run` after changes. Run `npm run e2e -- --reload` against a throwaway daemon before a release (see `TESTING.md`). The browser suites refuse to run against your own daemon.
 - Do not restart the Paseo daemon. Use `paseo plugin reload paseo-switcher` for an installed development copy.
@@ -38,33 +38,14 @@
 - Tag the exact release commit as `vX.Y.Z` (or `vX.Y.Z-beta.N`) and push the tag. `.github/workflows/publish-npm.yml` verifies that the tag matches `package.json`, reruns the release checks, inspects the package, and publishes through npm Trusted Publishing. Do not run `npm publish` manually except to bootstrap the package or recover from a diagnosed workflow failure.
 - Wait for the publish workflow and npm registry propagation before creating the GitHub release and updating an installed copy. Never move a published tag.
 
-## Release notes
+## Release notes and channels
 
-Every GitHub release, betas included, shows real notes in one shape across Tom's plugins. `scripts/release-notes.mjs`
-(identical in each repo; keep the copies in sync) builds the body and the publish workflow creates the release with it:
+Publishing runs paseo-plugin-kit's reusable workflow (`.github/workflows/publish-npm.yml` calls `tomgrin10/paseo-plugin-kit/.github/workflows/publish-npm.yml@vX`). It uses the `paseo-kit` bin from the `paseo-plugin-kit` devDependency. Bump the workflow tag and the devDependency together.
 
-```
-<summary or "## What's new in X.Y.Z-beta.N">
-
-### New        what a user can now do
-### Improved   what got better
-### Fixed      what stopped going wrong
-
-## Install     the command for that channel, the Paseo minimum
-```
-
-- **Betas** are generated: the titles of the PRs merged since the previous tag, grouped by their prefix (`feat` is New,
-  `fix` is Fixed, anything else user-visible is Improved). `docs`, `chore`, `ci`, `test`, `refactor` and `build`
-  PRs, bots, merge lines and raw commit text never appear. So write PR titles as a sentence a user can read:
-  `fix: remember which Follow-up plugin id answered`. No PR numbers, no em dashes.
-- **Stable and rc** are curated: add `release-notes/<version>.md` (an rc uses its final version's file) before tagging. One
-  summary sentence, then `### New`, `### Improved`, `### Fixed` with plain-words bullets for the person using the plugin,
-  grouped by what they get and merged across every beta since the last stable. Omit empty groups. The publish workflow
-  runs `node scripts/release-notes.mjs --check <tag>` first and fails a stable or rc tag that has no file, before anything
-  is published.
-- Releases that already exist: edit the body with `gh release edit <tag> --notes-file <file>`. Never touch the tag, assets
-  or the prerelease/latest flags. In-app What's new popups stay major-only; this is GitHub only.
-- `node --test scripts/release-notes.test.mjs` covers the generator and runs in `verify`.
+- **Channels.** A version with a prerelease part (`X.Y.Z-beta.N`, `-rc.N`) publishes to npm's `beta` dist-tag and is a GitHub prerelease. A stable version publishes to `latest`. After publishing, on the retry path too, `paseo-kit check-dist-tag` fails the run if the dist-tag is wrong or a prerelease is `latest`.
+- **Betas** get generated notes: the titles of the PRs merged since the previous tag, grouped `feat` → New, `fix` → Fixed, anything else user-visible → Improved. `docs`, `chore`, `ci`, `test`, `refactor` and `build` PRs, bots and merge lines are dropped. So write PR titles as a sentence a user can read: `fix: remember which Follow-up plugin id answered`. No PR numbers, no em dashes.
+- **Stable and rc** need curated notes: add `release-notes/<version>.md` (an rc uses its final version's file) before tagging. Start with one summary sentence, then `### New`, `### Improved` and `### Fixed` with plain-words bullets, grouped by what the user gets and merged across every beta since the last stable, omitting empty groups. `paseo-kit release-notes --check <tag>` fails such a tag before anything is published.
+- The workflow creates the GitHub release, or updates an existing one, with that body. Preview it with `npx paseo-kit release-notes <tag>`. In-app What's new popups stay major-only; this is GitHub only.
 
 ## Public repo: no real identifiers
 
@@ -77,6 +58,15 @@ This repository is public, and so is everything built from it: npm packages, rel
 - **Commit only source.** Never commit symlinks, `node_modules`, or anything that points into the local machine. Before every commit, read `git diff --cached` for absolute paths and real names.
 - **Found one already in the repo?** Fix it in a commit whose message doesn't quote the value (for example "replace a real name with a fictional one"), and tell the developer so they can decide whether history and npm need cleaning too.
 
+## Screenshots
+
+Screenshots live in one place, so nobody has to hunt for them and nothing stray ships in the package.
+
+- **README and listing images** (cover, plugin page media, release-note images): `docs/media/`, shipped in the package.
+- **Every other screenshot** (PR evidence, before/after pairs, review renders): `docs/screenshots/<topic>/`, not in
+  package.json `files`. Never `docs/pr/`, `docs/evidence/`, `.github/pr-media/` or a new folder per feature.
+- Both use synthetic data only (see above).
+
 ## Registry verification invariant
 
-Post-publish verification and reruns share one 15-minute deadline for package integrity and dist-tags, using direct no-cache registry reads and backoff capped at 30 seconds. Never accept an integrity mismatch, a prerelease on latest, or a tag that is still wrong at the deadline. Keep the publish job timeout long enough for verification plus setup, and keep the standalone checker aligned with paseo-plugin-kit/release/check-dist-tag.mjs.
+The kit's publish workflow carries it (`paseo-kit check-dist-tag`): post-publish verification and reruns share one 15-minute deadline for package integrity and dist-tags, using direct no-cache registry reads and backoff capped at 30 seconds. Never accept an integrity mismatch, a prerelease on latest, or a tag that is still wrong at the deadline. Change it in paseo-plugin-kit, not with a local copy here.
