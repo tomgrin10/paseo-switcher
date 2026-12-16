@@ -25,7 +25,7 @@ test("empty query has no search results", () => {
 });
 
 test("physical Hebrew keystrokes find Smart Session; paste and IME invalidate capture", async () => {
-  const { LayoutCapture } = await import("../client/layout-swap.ts");
+  const { LayoutCapture } = await import("../client/layout-swap/index.mjs");
   for (const text of ["דצשרא דקדדןםמ", "ыьфке ыуыышщт", "سمرات سيسسيون"]) {
     const capture = new LayoutCapture();
     let value = "", physical: string | null = null;
