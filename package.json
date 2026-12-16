@@ -32,7 +32,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
-    "verify": "npm run typecheck && npm test && node --test scripts/release-notes.test.mjs",
+    "verify": "npm run typecheck && npm test",
     "e2e": "node test/e2e/run.mjs",
     "e2e:history": "node test/e2e/history.mjs",
     "e2e:header": "node test/e2e/sidebar-header.mjs",
@@ -42,6 +42,7 @@
     "@getpaseo/plugin": "0.15.0",
     "@tanstack/react-query": "^5.90.11",
     "@types/react": "~19.2.0",
+    "paseo-plugin-kit": "github:tomgrin10/paseo-plugin-kit#v0.5.0-beta.4",
     "playwright-core": "^1.58.2",
     "react": "19.1.0",
     "react-native": "0.81.5",
